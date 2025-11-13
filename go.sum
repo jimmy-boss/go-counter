@@ -1,0 +1,4 @@
+github.com/jimmy-boss/go-ticker v1.0.0 h1:gRaV87PJHWmGASpIN7ujApNlRIMuprroKq2jYQSkWeE=
+github.com/jimmy-boss/go-ticker v1.0.0/go.mod h1:gy8L6z3E1E8Cllwe8La6QPG9vflQAJGmskpuaFZAxcI=
+github.com/jimmy-boss/go-tool v1.0.1 h1:tofQvm6d2A1EwL6iRVmDkReFHOf/b4Yz0Nv4HnkWjlQ=
+github.com/jimmy-boss/go-tool v1.0.1/go.mod h1:LFSox8UmUmHvRFZdC9bLUNbuQ7f2QmrAEubqspUWUAU=
