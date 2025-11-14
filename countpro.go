@@ -11,6 +11,7 @@ package counter
 import (
 	"encoding/json"
 	"github.com/jimmy-boss/go-ticker"
+	"github.com/jimmy-boss/go-tool/gwaitgroup"
 	"sync/atomic"
 	"time"
 )
@@ -62,15 +63,38 @@ func WithHourTicker(ticker *gticker.Ticker) OptionPro {
 	}
 }
 
-func NewCounterPro() *CounterPro {
-	return &CounterPro{
+func NewCounterPro(ops ...OptionPro) *CounterPro {
+	pro := &CounterPro{
 		SubCounters: make(map[string]*CounterPro),
 	}
+	for _, op := range ops {
+		op(pro)
+	}
+	return pro
+}
+
+// Run 运行主逻辑
+func (c *CounterPro) Run() {
+	var wg gwaitgroup.WaitGroup
+
+	if c.secondTicker != nil {
+		wg.Go(c.secondTicker.Start)
+	}
+
+	if c.minuteTicker != nil {
+		wg.Go(c.minuteTicker.Start)
+	}
+
+	if c.hourTicker != nil {
+		wg.Go(c.hourTicker.Start)
+	}
+
+	wg.Wait()
 }
 
 // --- 子计数器管理（需要锁） ------------------------------------------
 
-// Sub 获取或创建子计数器（类似 Prometheus Labels）
+// Sub 获取或创建子计数器（类似 Prometheus Labels），但是注意，添加的子计数器是没有任何属性的，如果要增加ticker属性，请使用AddSub方法
 func (c *CounterPro) Sub(key string) *CounterPro {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -82,6 +106,16 @@ func (c *CounterPro) Sub(key string) *CounterPro {
 		c.SubCounters[key] = NewCounterPro()
 	}
 	return c.SubCounters[key]
+}
+
+// AddSub 增加子计数器，注意，同名key会被覆盖
+func (c *CounterPro) AddSub(key string, sub *CounterPro) error {
+	if _, ok := c.SubCounters[key]; ok {
+		return ErrKeyAlreadyExists
+	}
+	c.SubCounters[key] = sub
+
+	return nil
 }
 
 // RemoveSub 删除子计数器
