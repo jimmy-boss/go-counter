@@ -110,12 +110,25 @@ func (c *CounterPro) Sub(key string) *CounterPro {
 
 // AddSub 增加子计数器，注意，同名key会被覆盖
 func (c *CounterPro) AddSub(key string, sub *CounterPro) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
 	if _, ok := c.SubCounters[key]; ok {
 		return ErrKeyAlreadyExists
 	}
 	c.SubCounters[key] = sub
 
 	return nil
+}
+
+// LoadTotal 原子读取total
+func (c *CounterPro) LoadTotal() uint64 {
+	return c.Total.Load()
+}
+
+// AddTotal 原子增加total计数
+func (c *CounterPro) AddTotal(v uint64) uint64 {
+	return c.Total.Add(v)
 }
 
 // RemoveSub 删除子计数器
